@@ -1,0 +1,14 @@
+CREATE DATABASE IF NOT EXISTS btfd_v6_users;
+GRANT ALL PRIVILEGES ON btfd_v6_users.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_customers;
+GRANT ALL PRIVILEGES ON btfd_v6_customers.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_core;
+GRANT ALL PRIVILEGES ON btfd_v6_core.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_notifications;
+GRANT ALL PRIVILEGES ON btfd_v6_notifications.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_settlement;
+GRANT ALL PRIVILEGES ON btfd_v6_settlement.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_saga;
+GRANT ALL PRIVILEGES ON btfd_v6_saga.* TO 'btfd'@'%';
+CREATE DATABASE IF NOT EXISTS btfd_v6_ledger;
+GRANT ALL PRIVILEGES ON btfd_v6_ledger.* TO 'btfd'@'%';

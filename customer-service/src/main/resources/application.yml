@@ -1,0 +1,41 @@
+server:
+  port: 8183
+  address: 127.0.0.1
+spring:
+  application:
+    name: customer-service
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://127.0.0.1:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt-secret: ${BTFD_JWT_SECRET:local-demo-jwt-secret-at-least-32-bytes-change-me}
+  internal-secret: ${BTFD_INTERNAL_SECRET:local-demo-internal-secret-change-me}
+
+---
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/btfd_v6_customers;MODE=MySQL
+    username: sa
+    password: ${BTFD_H2_PASSWORD:demo-local}
+  sql:
+    init:
+      mode: always
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3310/btfd_v6_customers
+    username: ${BTFD_DB_USER:btfd}
+    password: ${BTFD_DB_PASSWORD:btfd-local-demo}

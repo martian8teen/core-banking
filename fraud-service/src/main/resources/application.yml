@@ -1,0 +1,39 @@
+server:
+  port: 8184
+  address: 127.0.0.1
+spring:
+  data:
+    redis:
+      host: 127.0.0.1
+      port: ${BTFD_REDIS_PORT:6381}
+      timeout: 500ms
+      connect-timeout: 500ms
+  cloud:
+    config:
+      import-check:
+        enabled: false
+  application:
+    name: fraud-service
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://127.0.0.1:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt-secret: ${BTFD_JWT_SECRET:local-demo-jwt-secret-at-least-32-bytes-change-me}
+  internal-secret: ${BTFD_INTERNAL_SECRET:local-demo-internal-secret-change-me}
+  simulator-secret: ${BTFD_SIMULATOR_SECRET:local-demo-simulator-secret-change-me}
+---
+spring:
+  config:
+    activate:
+      on-profile: cloudconfig
+    import: optional:configserver:http://127.0.0.1:8888

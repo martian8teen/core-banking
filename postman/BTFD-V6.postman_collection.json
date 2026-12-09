@@ -1,0 +1,630 @@
+{
+  "info": {
+    "name": "BTFD V6 Core Banking - local simulation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login teller",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"teller\",\n  \"password\": \"Demo@12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login\",()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tellerToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login manager",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"manager\",\n  \"password\": \"Demo@12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login\",()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"managerToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login fraud",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"fraud\",\n  \"password\": \"Demo@12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login\",()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"fraudToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"auditor\",\n  \"password\": \"Demo@12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login\",()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"auditorToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tellerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/accounts"
+      }
+    },
+    {
+      "name": "Transactions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tellerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions"
+      }
+    },
+    {
+      "name": "Branch transfer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tellerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{ref}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"targetAccount\": \"ACC1002\",\n  \"amount\": 5000,\n  \"channel\": \"BRANCH\",\n  \"operation\": \"TRANSFER\",\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"ref\", \"DEMO-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry same transfer (idempotency)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tellerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{ref}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"targetAccount\": \"ACC1002\",\n  \"amount\": 5000,\n  \"channel\": \"BRANCH\",\n  \"operation\": \"TRANSFER\",\n  \"recognizedDevice\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "View ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditorToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions/{{ref}}/ledger"
+      }
+    },
+    {
+      "name": "Maker - high deposit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tellerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/deposits",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{approvalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 50000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"approvalRef\", \"AP-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checker - approve deposit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{managerToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions/{{approvalRef}}/approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approve\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Simulate UPI",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/UPI",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 5000,\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate DEBIT_CARD",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/DEBIT_CARD",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 3000,\n  \"recognizedDevice\": true,\n  \"cardId\": \"DEBIT1001\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate CREDIT_CARD",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/CREDIT_CARD",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 4000,\n  \"recognizedDevice\": true,\n  \"cardId\": \"CREDIT1001\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate ATM",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/ATM",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 2000,\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate NEFT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/NEFT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 1000,\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate IMPS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/IMPS",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 1000,\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate RTGS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/RTGS",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 200000,\n  \"recognizedDevice\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate UPI suspicious",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/UPI",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 1000,\n  \"recognizedDevice\": false,\n  \"newBeneficiary\": true,\n  \"unusualLocation\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate UPI suspicious",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/UPI",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{externalRef}}\",\n  \"accountNumber\": \"ACC1001\",\n  \"amount\": 1000,\n  \"recognizedDevice\": true,\n  \"newBeneficiary\": true,\n  \"unusualLocation\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"externalRef\", \"EXT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "External status enquiry",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Simulator-Key",
+            "value": "local-demo-simulator-secret-change-me"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/simulator/status/{{externalRef}}"
+      }
+    },
+    {
+      "name": "Fraud analyst - review latest suspicious payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{fraudToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/transactions/{{externalRef}}/fraud-review",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approve\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Audit events",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditorToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/audit"
+      }
+    },
+    {
+      "name": "Inspect Kafka notifications (auditor)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditorToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/notifications"
+      }
+    },
+    {
+      "name": "View asynchronous ledger projection (auditor; retry after Kafka delivery)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditorToken}}"
+          }
+        ],
+        "url": "http://127.0.0.1:8180/api/ledger/{{ref}}"
+      }
+    }
+  ]
+}

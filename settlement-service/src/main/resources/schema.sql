@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS settlement_reservations (reference VARCHAR(80) PRIMARY KEY, amount DECIMAL(15,2) NOT NULL, channel VARCHAR(30) NOT NULL, state VARCHAR(20) NOT NULL);

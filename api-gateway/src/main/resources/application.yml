@@ -1,0 +1,78 @@
+server:
+  port: 8180
+  address: 127.0.0.1
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 45s
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: [http://localhost:4200, http://127.0.0.1:4200]
+            allowedMethods: [GET, POST, OPTIONS]
+            allowedHeaders: [Authorization, Content-Type, X-Simulator-Key]
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
+      routes:
+        - id: users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+        - id: kyc
+          uri: lb://kyc-service
+          predicates:
+            - Path=/api/kyc/**,/api/customers/*/verify
+          order: -10
+        - id: customers
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/customers,/api/customers/**
+        - id: authoritative-journal
+          uri: lb://account-service
+          predicates:
+            - Path=/api/transactions/*/ledger
+          order: -10
+        - id: accounts
+          uri: lb://account-service
+          predicates:
+            - Path=/api/accounts,/api/accounts/**,/api/audit
+        - id: transactions
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/transactions,/api/transactions/**
+        - id: deposits
+          uri: lb://deposit-service
+          predicates:
+            - Path=/api/deposits,/api/withdrawals
+        - id: cards
+          uri: lb://card-service
+          predicates:
+            - Path=/api/cards,/api/cards/**
+        - id: ledger
+          uri: lb://ledger-service
+          predicates:
+            - Path=/api/ledger,/api/ledger/**
+        - id: notifications
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications
+        - id: external-simulator
+          uri: lb://payment-integration-service
+          predicates:
+            - Path=/simulator/**
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://127.0.0.1:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
+
+app:
+  jwt-secret: ${BTFD_JWT_SECRET:local-demo-jwt-secret-at-least-32-bytes-change-me}

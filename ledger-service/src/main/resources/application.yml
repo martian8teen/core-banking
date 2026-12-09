@@ -1,0 +1,54 @@
+server:
+  port: 8192
+  address: 127.0.0.1
+spring:
+  kafka:
+    bootstrap-servers: ${BTFD_KAFKA_SERVERS:127.0.0.1:29092}
+    consumer:
+      group-id: btfd-v6-ledger
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: record
+  application:
+    name: ledger-service
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://127.0.0.1:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt-secret: ${BTFD_JWT_SECRET:local-demo-jwt-secret-at-least-32-bytes-change-me}
+  internal-secret: ${BTFD_INTERNAL_SECRET:local-demo-internal-secret-change-me}
+
+---
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/btfd_v6_ledger;MODE=MySQL
+    username: sa
+    password: ${BTFD_H2_PASSWORD:demo-local}
+  sql:
+    init:
+      mode: always
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3310/btfd_v6_ledger
+    username: ${BTFD_DB_USER:btfd}
+    password: ${BTFD_DB_PASSWORD:btfd-local-demo}

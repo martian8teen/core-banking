@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS ledger_projection (reference VARCHAR(80) PRIMARY KEY, event_id VARCHAR(40) NOT NULL UNIQUE, branch VARCHAR(20) NOT NULL, account_id VARCHAR(40) NOT NULL, channel VARCHAR(30) NOT NULL, amount DECIMAL(15,2) NOT NULL);
+CREATE TABLE IF NOT EXISTS ledger_lines (reference VARCHAR(80) NOT NULL, line_no INT NOT NULL, ledger_account VARCHAR(100) NOT NULL, side VARCHAR(10) NOT NULL, amount DECIMAL(15,2) NOT NULL, PRIMARY KEY(reference,line_no), FOREIGN KEY(reference) REFERENCES ledger_projection(reference));
